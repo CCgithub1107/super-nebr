@@ -1,0 +1,29 @@
+{
+  "name": "canadian-plumbing-study-app",
+  "version": "1.0.0",
+  "description": "Full-stack application to help people study plumbing in Canada",
+  "main": "index.js",
+  "scripts": {
+    "install-backend": "cd backend && npm install",
+    "install-frontend": "cd frontend && npm install",
+    "install-all": "npm run install-backend && npm run install-frontend",
+    "start-backend": "cd backend && npm start",
+    "start-frontend": "cd frontend && npm start",
+    "dev-backend": "cd backend && npm run dev",
+    "seed": "cd backend && npm run seed"
+  },
+  "keywords": [
+    "plumbing",
+    "education",
+    "canada",
+    "react",
+    "nodejs",
+    "mongodb"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CCgithub1107/super-nebr"
+  }
+}
