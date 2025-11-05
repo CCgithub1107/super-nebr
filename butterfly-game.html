@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦋 Magical Butterfly Garden 🦋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 100%);
+            height: 100vh;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><text y="20" font-size="20">🌸</text></svg>'), auto;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .header {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px 40px;
+            border-radius: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            z-index: 1000;
+        }
+
+        h1 {
+            color: #FF69B4;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 1.8em;
+            color: #9370DB;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .butterfly {
+            position: absolute;
+            font-size: 3em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            animation: flutter 2s infinite;
+            z-index: 100;
+        }
+
+        .butterfly:hover {
+            transform: scale(1.3);
+        }
+
+        @keyframes flutter {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(5deg); }
+            50% { transform: translateY(-5px) rotate(-5deg); }
+            75% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 2em;
+            pointer-events: none;
+            animation: sparkleFloat 1s ease-out forwards;
+            z-index: 999;
+        }
+
+        @keyframes sparkleFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(2);
+            }
+        }
+
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            color: #FF1493;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            pointer-events: none;
+            animation: messagePopup 1s ease-out forwards;
+            z-index: 1001;
+        }
+
+        @keyframes messagePopup {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .flower {
+            position: absolute;
+            bottom: 0;
+            font-size: 2.5em;
+            animation: sway 3s ease-in-out infinite;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .cloud {
+            position: absolute;
+            color: white;
+            font-size: 4em;
+            opacity: 0.7;
+            animation: cloudFloat 20s linear infinite;
+        }
+
+        @keyframes cloudFloat {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(100vw); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🦋 Magical Butterfly Garden 🦋</h1>
+            <div class="score">
+                <span>Score:</span>
+                <span id="scoreDisplay">0</span>
+                <span>🌟</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        const butterflies = ['🦋', '🦋', '🦋', '🦋', '🦋'];
+        const colors = ['hue-rotate(0deg)', 'hue-rotate(90deg)', 'hue-rotate(180deg)', 'hue-rotate(270deg)', 'hue-rotate(45deg)'];
+        const messages = ['Amazing! ⭐', 'Wonderful! 🌈', 'Great job! 🎉', 'Fantastic! 💖', 'You\'re awesome! ✨', 'Beautiful! 🌸'];
+        const flowers = ['🌸', '🌺', '🌻', '🌷', '🌹', '💐', '🏵️'];
+
+        function createButterfly() {
+            const butterfly = document.createElement('div');
+            butterfly.className = 'butterfly';
+            butterfly.textContent = butterflies[Math.floor(Math.random() * butterflies.length)];
+            butterfly.style.filter = colors[Math.floor(Math.random() * colors.length)];
+
+            const startX = Math.random() * (window.innerWidth - 100);
+            const startY = Math.random() * (window.innerHeight - 200) + 100;
+            butterfly.style.left = startX + 'px';
+            butterfly.style.top = startY + 'px';
+
+            document.querySelector('.game-container').appendChild(butterfly);
+
+            // Random movement
+            let x = startX;
+            let y = startY;
+            let vx = (Math.random() - 0.5) * 3;
+            let vy = (Math.random() - 0.5) * 3;
+
+            const moveInterval = setInterval(() => {
+                x += vx;
+                y += vy;
+
+                // Bounce off edges
+                if (x <= 0 || x >= window.innerWidth - 80) vx = -vx;
+                if (y <= 100 || y >= window.innerHeight - 80) vy = -vy;
+
+                butterfly.style.left = x + 'px';
+                butterfly.style.top = y + 'px';
+            }, 50);
+
+            butterfly.addEventListener('click', function(e) {
+                clearInterval(moveInterval);
+                score++;
+                document.getElementById('scoreDisplay').textContent = score;
+
+                // Create sparkles
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => createSparkle(e.pageX, e.pageY), i * 50);
+                }
+
+                // Show encouraging message
+                showMessage(messages[Math.floor(Math.random() * messages.length)]);
+
+                // Remove butterfly
+                butterfly.remove();
+
+                // Create a new butterfly
+                setTimeout(createButterfly, 1000);
+            });
+
+            // Remove butterfly after some time if not caught
+            setTimeout(() => {
+                clearInterval(moveInterval);
+                if (butterfly.parentElement) {
+                    butterfly.style.transition = 'opacity 0.5s';
+                    butterfly.style.opacity = '0';
+                    setTimeout(() => butterfly.remove(), 500);
+                    setTimeout(createButterfly, 1000);
+                }
+            }, 10000);
+        }
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.textContent = ['✨', '⭐', '💫', '🌟'][Math.floor(Math.random() * 4)];
+            sparkle.style.left = (x + Math.random() * 60 - 30) + 'px';
+            sparkle.style.top = (y + Math.random() * 60 - 30) + 'px';
+            document.querySelector('.game-container').appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 1000);
+        }
+
+        function showMessage(text) {
+            const message = document.createElement('div');
+            message.className = 'message';
+            message.textContent = text;
+            document.querySelector('.game-container').appendChild(message);
+            setTimeout(() => message.remove(), 1000);
+        }
+
+        function createFlower() {
+            const flower = document.createElement('div');
+            flower.className = 'flower';
+            flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+            flower.style.left = Math.random() * window.innerWidth + 'px';
+            flower.style.animationDelay = Math.random() * 2 + 's';
+            document.querySelector('.game-container').appendChild(flower);
+        }
+
+        function createCloud() {
+            const cloud = document.createElement('div');
+            cloud.className = 'cloud';
+            cloud.textContent = '☁️';
+            cloud.style.top = Math.random() * 200 + 'px';
+            cloud.style.animationDuration = (15 + Math.random() * 10) + 's';
+            document.querySelector('.game-container').appendChild(cloud);
+            setTimeout(() => cloud.remove(), 30000);
+        }
+
+        // Initialize game
+        for (let i = 0; i < 15; i++) {
+            createFlower();
+        }
+
+        for (let i = 0; i < 3; i++) {
+            setTimeout(createCloud, i * 5000);
+        }
+
+        for (let i = 0; i < 5; i++) {
+            setTimeout(createButterfly, i * 500);
+        }
+
+        // Continuously create clouds
+        setInterval(createCloud, 10000);
+    </script>
+</body>
+</html>
